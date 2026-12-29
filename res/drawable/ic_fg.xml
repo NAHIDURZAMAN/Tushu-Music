@@ -1,0 +1,7 @@
+<!-- The letter T that is also a music note. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="1.6" android:translateY="2.4">
+        <path android:fillColor="#000000" android:fillAlpha="0.2" android:pathData="M35,30.5h34a4.5,4.5 0 0 1 0,9h-10.7v30a12.8,10 -20 1 1 -8.6,-9V39.5H35a4.5,4.5 0 0 1 0,-9z"/>
+    </group>
+    <path android:fillColor="#FFFFFF" android:pathData="M35,30.5h34a4.5,4.5 0 0 1 0,9h-10.7v30a12.8,10 -20 1 1 -8.6,-9V39.5H35a4.5,4.5 0 0 1 0,-9z"/>
+</vector>

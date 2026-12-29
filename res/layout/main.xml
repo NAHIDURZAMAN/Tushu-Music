@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+
+    <LinearLayout android:id="@+id/listScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="bottom" android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingTop="14dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:id="@+id/appName" android:text="MyVibe" android:textColor="@color/text" android:textSize="26sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingBottom="4dp" android:textColor="@color/dim" android:textSize="14sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:layout_marginTop="10dp" android:background="@drawable/round_field">
+            <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Songs" android:background="@drawable/btn_random" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/tabVideos" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Videos" android:textColor="@color/dim" android:textSize="14sp"/>
+        </LinearLayout>
+        <EditText android:id="@+id/search" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:layout_marginTop="12dp"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/round_field" android:drawableStart="@drawable/ic_search" android:drawableTint="@color/dim" android:drawablePadding="10dp"
+            android:hint="Search song or artist" android:textColorHint="@color/dim" android:textColor="@color/text" android:textSize="15sp" android:singleLine="true" android:inputType="textNoSuggestions" android:imeOptions="actionSearch"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginStart="14dp" android:layout_marginEnd="10dp" android:layout_marginTop="6dp" android:gravity="center_vertical">
+            <FrameLayout android:id="@+id/sortButton" android:layout_width="wrap_content" android:layout_height="match_parent" android:paddingStart="8dp" android:paddingEnd="12dp" android:background="?android:attr/selectableItemBackground">
+                <TextView android:id="@+id/sort" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical" android:textColor="@color/dim" android:textSize="13sp"/>
+            </FrameLayout>
+            <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
+            <ImageButton android:id="@+id/random" android:layout_width="44dp" android:layout_height="40dp" android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_shuffle_s" android:tint="@color/accent" android:scaleType="fitCenter" android:padding="13dp" android:contentDescription="Play random"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:clipToPadding="false" android:paddingBottom="8dp"
+                android:fastScrollEnabled="true" android:scrollbarStyle="outsideOverlay"/>
+            <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"
+                android:padding="32dp" android:textColor="@color/dim" android:textSize="17sp" android:visibility="gone"/>
+        </FrameLayout>
+        <LinearLayout android:id="@+id/mini" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_marginEnd="10dp" android:layout_marginTop="6dp" android:layout_marginBottom="22dp"
+            android:orientation="vertical" android:background="@drawable/round_card" android:clipToOutline="true">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="68dp" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="6dp">
+                <ImageView android:id="@+id/miniPic" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/round_thumb" android:clipToOutline="true" android:importantForAccessibility="no"/>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_marginEnd="4dp" android:orientation="vertical">
+                    <TextView android:id="@+id/now" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:textColor="@color/text" android:textSize="15sp"/>
+                    <TextView android:id="@+id/nowArtist" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:textColor="@color/dim" android:textSize="12sp"/>
+                </LinearLayout>
+                <ImageButton android:id="@+id/miniPrev" style="@style/Mini" android:src="@drawable/ic_prev_m" android:contentDescription="Previous song"/>
+                <ImageButton android:id="@+id/miniPlay" style="@style/Mini" android:src="@drawable/ic_play_m" android:contentDescription="Play"/>
+                <ImageButton android:id="@+id/miniNext" style="@style/Mini" android:src="@drawable/ic_next_m" android:contentDescription="Next song"/>
+            </LinearLayout>
+            <ProgressBar android:id="@+id/miniBar" style="@android:style/Widget.Material.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="3dp" android:progressDrawable="@drawable/thin_bar" android:importantForAccessibility="no"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/player" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+        android:clickable="true" android:visibility="gone">
+        <ImageButton android:id="@+id/close" android:layout_width="64dp" android:layout_height="64dp" android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_down" android:contentDescription="Back to the list"/>
+        <ImageView android:id="@+id/art" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="5" android:layout_marginStart="32dp" android:layout_marginEnd="32dp"
+            android:importantForAccessibility="no"/>
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:paddingStart="28dp" android:paddingEnd="28dp"
+            android:gravity="center" android:maxLines="2" android:ellipsize="end" android:textColor="@color/text" android:textSize="21sp"/>
+        <TextView android:id="@+id/artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="20dp" android:paddingStart="28dp" android:paddingEnd="28dp"
+            android:gravity="center" android:singleLine="true" android:ellipsize="end" android:textColor="@color/dim" android:textSize="15sp"/>
+        <include android:id="@+id/bigControls" layout="@layout/controls"/>
+        <!-- Keeps the buttons away from the bottom edge, where the thumb reaches them. -->
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2"/>
+    </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

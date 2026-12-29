@@ -1,0 +1,7 @@
+# Never upload the signing key
+key/
+build/
+*.apk
+*.idsig
+*.jks
+*.keystore
