@@ -2,6 +2,13 @@ package my.simple.music;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.PictureInPictureParams;
+import android.content.res.Configuration;
+import android.net.Uri;
+import android.util.Rational;
+import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
@@ -34,6 +41,7 @@ public class VideoPlayerActivity extends Activity implements SurfaceHolder.Callb
     private static final long HIDE_MS = 3500;
     private static final String[] FITS = {"Fit", "Crop to fill", "Stretch"};
     private static final float[] SPEEDS = {0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f};
+    private static final int PICK_SUBTITLE = 8;
     private static final int NONE = 0, BRIGHT = 1, VOLUME = 2, SEEK = 3, HOLD = 4, IGNORE = 5;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -54,6 +62,10 @@ public class VideoPlayerActivity extends Activity implements SurfaceHolder.Callb
     private int lastSide;
     private boolean isLocked, dragging, turned;
     private String sizeKey = "";
+    private boolean stopped, playAfterPick;
+    private TextView subtitle;
+    private Subtitles subs;
+    private long subsFor = -1, pickFor = -1;
 
     private final Runnable hide = () -> controls.setVisibility(View.GONE);
     private final Runnable hideMessage = () -> { message.setVisibility(View.GONE); level.setVisibility(View.GONE); };
@@ -66,6 +78,12 @@ public class VideoPlayerActivity extends Activity implements SurfaceHolder.Callb
         holdSpeed = p.speed();
         p.setSpeed(2f);
         say("2x speed", false);
+    };
+    private final Runnable subtitleTick = new Runnable() {
+        @Override public void run() {
+            showSubtitle();
+            handler.postDelayed(this, 100);
+        }
     };
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -91,7 +109,7 @@ public class VideoPlayerActivity extends Activity implements SurfaceHolder.Callb
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         audio = getSystemService(AudioManager.class);
         build();
-        if (b != null) id = b.getLong("id", -1);
+        if (b != null) { id = b.getLong("id", -1); pickFor = b.getLong("pickFor", -1); playAfterPick = b.getBoolean("playAfterPick"); }
         else start(getIntent());
         picture.getHolder().addCallback(this);
     }
@@ -113,16 +131,21 @@ public class VideoPlayerActivity extends Activity implements SurfaceHolder.Callb
     @Override protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
         b.putLong("id", id);
+        b.putLong("pickFor", pickFor);
+        b.putBoolean("playAfterPick", playAfterPick);
     }
 
     @Override protected void onStart() {
         super.onStart();
+        stopped = false;
         tick.run();
-        showControls(true);
+        subtitleTick.run();
+        showControls(!isInPictureInPictureMode());
     }
 
     @Override protected void onStop() {
         super.onStop();
+        stopped = true;
         // Without background play the video waits when the screen goes off or another app is opened.
         if (!background() && !isChangingConfigurations() && player() != null) player().leave();
         handler.removeCallbacksAndMessages(null);
@@ -133,6 +156,129 @@ public class VideoPlayerActivity extends Activity implements SurfaceHolder.Callb
         if (focus) root.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+    }
+
+    // ---- pop-up window ----
+
+    private void popUp() {
+        PlayerService p = player();
+        if (p == null) return;
+        int w = Math.max(1, p.videoWidth()), h = Math.max(1, p.videoHeight());
+        // Android only takes shapes between 2.39:1 and 1:2.39.
+        Rational shape = w > h * 2.35f ? new Rational(235, 100) : h > w * 2.35f ? new Rational(100, 235) : new Rational(w, h);
+        boolean open = false;
+        try {
+            open = enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(shape).build());
+        } catch (RuntimeException e) {
+            // the phone does not have it, or it is switched off for this app
+        }
+        if (!open) Toast.makeText(this, "Allow \"Picture-in-picture\" for this app in the phone settings", Toast.LENGTH_LONG).show();
+    }
+
+    @Override public void onPictureInPictureModeChanged(boolean small, Configuration c) {
+        super.onPictureInPictureModeChanged(small, c);
+        if (small) {
+            showControls(false);
+            hideMessage.run();
+            locked.setVisibility(View.GONE);
+            isLocked = false;
+        } else if (stopped) { // the small window was closed with its X
+            if (player() != null) player().leave();
+            finish();
+        }
+        showSubtitle();
+    }
+
+    // ---- subtitles ----
+
+    private android.content.SharedPreferences subtitleFiles() { return getSharedPreferences("subtitles", MODE_PRIVATE); }
+
+    private void subtitleMenu() {
+        String saved = subtitleFiles().getString("v" + id, null);
+        if (saved == null) { pickSubtitle(); return; }
+        new AlertDialog.Builder(this).setTitle("Subtitles").setItems(new String[]{"Choose another file", "Turn off"}, (d, i) -> {
+            if (i == 0) pickSubtitle();
+            else {
+                subtitleFiles().edit().remove("v" + id).apply();
+                subs = null;
+                say("Subtitles off", true);
+            }
+        }).show();
+    }
+
+    private void pickSubtitle() {
+        PlayerService p = player();
+        playAfterPick = p != null && p.isPlaying();
+        if (playAfterPick) p.toggle();
+        pickFor = id;
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK_SUBTITLE);
+        } catch (RuntimeException e) {
+            say("No file chooser on this phone", true);
+        }
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        if (code != PICK_SUBTITLE) return;
+        PlayerService p = player();
+        if (playAfterPick && p != null && !p.isPlaying()) p.toggle();
+        if (result != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            getContentResolver().takePersistableUriPermission(data.getData(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException e) {
+            // it can still be read now
+        }
+        loadSubtitle(pickFor, data.getData(), true);
+    }
+
+    private void loadSubtitle(long video, Uri file, boolean chosenNow) {
+        subsFor = video;
+        subs = null;
+        new Thread(() -> {
+            Subtitles read = null;
+            try (InputStream in = getContentResolver().openInputStream(file)) {
+                ByteArrayOutputStream all = new ByteArrayOutputStream();
+                byte[] part = new byte[8192];
+                for (int n; (n = in.read(part)) > 0 && all.size() < 3_000_000; ) all.write(part, 0, n);
+                read = Subtitles.read(all.toByteArray());
+            } catch (Exception e) {
+                // moved or deleted
+            }
+            Subtitles done = read;
+            runOnUiThread(() -> {
+                if (subsFor != video) return;
+                if (done == null || done.size() == 0) {
+                    if (chosenNow) say("Not a subtitle file (.srt or .vtt)", true);
+                    return;
+                }
+                subs = done;
+                if (chosenNow) {
+                    subtitleFiles().edit().putString("v" + video, file.toString()).apply();
+                    say("Subtitles on", true);
+                }
+            });
+        }).start();
+    }
+
+    private void showSubtitle() {
+        PlayerService p = player();
+        if (p != null && subsFor != p.current().id) {
+            String saved = subtitleFiles().getString("v" + p.current().id, null);
+            subsFor = p.current().id;
+            subs = null;
+            if (saved != null) loadSubtitle(subsFor, Uri.parse(saved), false);
+        }
+        String now = subs == null || p == null ? "" : subs.at(p.position());
+        subtitle.setVisibility(now.isEmpty() ? View.GONE : View.VISIBLE);
+        if (now.isEmpty()) return;
+        boolean small = isInPictureInPictureMode();
+        float size = small ? 9 : sideways() ? 20 : 17;
+        subtitle.setTextSize(size);
+        // above the buttons when they are on the screen
+        int under = dp(small ? 4 : controls.getVisibility() == View.VISIBLE ? 130 : 32);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) subtitle.getLayoutParams();
+        if (lp.bottomMargin != under) { lp.bottomMargin = under; subtitle.setLayoutParams(lp); }
+        if (!now.contentEquals(subtitle.getText())) subtitle.setText(now);
     }
 
     @Override public void surfaceCreated(SurfaceHolder h) { PlayerService.showOn(h); }
@@ -377,6 +523,14 @@ public class VideoPlayerActivity extends Activity implements SurfaceHolder.Callb
         touch.setOnTouchListener((v, e) -> touch(e));
         root.addView(touch, -1, -1);
 
+        subtitle = text(17);
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.getPaint().setFakeBoldText(true);
+        subtitle.setShadowLayer(6, 1, 1, Color.BLACK);
+        subtitle.setPadding(dp(12), 0, dp(12), 0);
+        subtitle.setVisibility(View.GONE);
+        root.addView(subtitle, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+
         controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.VERTICAL);
 
@@ -418,6 +572,8 @@ public class VideoPlayerActivity extends Activity implements SurfaceHolder.Callb
             update();
         });
         tools.addView(loopButton, tool());
+        tools.addView(button(R.drawable.p_sub, "Subtitles", v -> subtitleMenu()), tool());
+        tools.addView(button(R.drawable.p_pop, "Pop-up window", v -> popUp()), tool());
         LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-1, dp(48));
         under.topMargin = dp(10);
         top.addView(tools, under);

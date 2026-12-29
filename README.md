@@ -18,13 +18,15 @@ No ads, no account, no internet permission, and no libraries. The APK is about 1
 - Speed, loop, screen lock, fit/crop/stretch, rotate, full screen
 - Background play switch: keep the sound when you leave the app or lock the phone
 - Resumes a video where you stopped
+- Pop-up (picture-in-picture) window
+- Subtitles from an `.srt` or `.vtt` file, remembered for each video
 
 **Names**
 - Tap the title to give the app your own name
 - Long press a song or video to rename it
 
 ## Download
-Get [TushuMusic-4.2.apk](apk/TushuMusic-4.2.apk) from the `apk` folder, or from the [latest release](../../releases/latest). Your phone may ask you to allow installing from this source.
+Get [TushuMusic-4.3.apk](apk/TushuMusic-4.3.apk) from the `apk` folder, or from the [latest release](../../releases/latest). Your phone may ask you to allow installing from this source.
 
 ## Requirements
 Android 8.0 (API 26) or newer.
