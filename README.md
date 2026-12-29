@@ -24,7 +24,7 @@ No ads, no account, no internet permission, and no libraries. The APK is about 1
 - Long press a song or video to rename it
 
 ## Download
-Get the APK from the [latest release](../../releases/latest). Your phone may ask you to allow installing from this source.
+Get [TushuMusic-4.2.apk](apk/TushuMusic-4.2.apk) from the `apk` folder, or from the [latest release](../../releases/latest). Your phone may ask you to allow installing from this source.
 
 ## Requirements
 Android 8.0 (API 26) or newer.
