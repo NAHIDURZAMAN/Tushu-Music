@@ -4,11 +4,11 @@ A small **offline music and video player for Android**, written in plain Java.
 No ads, no account, no internet permission, and no libraries. The APK is about 125 KB.
 
 ## Screenshots
-Made with demo songs and videos.
+Made with sample songs and videos.
 
-| Songs | Video folders | Video list | Player |
-|---|---|---|---|
-| <img src="screenshots/songs.png" width="200" alt="Songs screen"> | <img src="screenshots/folders.png" width="200" alt="Video folders"> | <img src="screenshots/videos.png" width="200" alt="Video list"> | <img src="screenshots/player.png" width="200" alt="Video player"> |
+| Songs | Music player | Video folders | Video list | Video player |
+|---|---|---|---|---|
+| <img src="screenshots/songs.png" width="180" alt="Songs screen"> | <img src="screenshots/music.png" width="180" alt="Music player"> | <img src="screenshots/folders.png" width="180" alt="Video folders"> | <img src="screenshots/videos.png" width="180" alt="Video list"> | <img src="screenshots/player.png" width="180" alt="Video player"> |
 
 ## Features
 
