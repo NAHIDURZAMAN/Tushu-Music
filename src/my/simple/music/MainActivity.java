@@ -238,7 +238,7 @@ public class MainActivity extends Activity {
         rows.notifyDataSetChanged();
         count.setText(q.isEmpty() ? PlayerService.songs.size() + " songs" : shown.size() + " found");
         sort.setText(Song.SORTS[prefs.getInt("sort", 0)] + "  \u25BE");
-        empty.setText(!allowed() ? "Tap here to allow MyVibe to read your songs"
+        empty.setText(!allowed() ? "Tap here to allow Tushu Music to read your songs"
                 : !loaded ? "" : q.isEmpty() ? "No songs on this phone" : "No song found");
         empty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
     }

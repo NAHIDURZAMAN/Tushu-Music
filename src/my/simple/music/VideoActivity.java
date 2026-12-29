@@ -233,7 +233,7 @@ public class VideoActivity extends Activity {
         view.setText(new String[]{"Newest first", "Oldest first", "Name A to Z", "Largest first", "Longest first"}[prefs.getInt("sort", 0)] + "  \u25BE");
         grid.setNumColumns(grid() ? 2 : 1);
         rows.notifyDataSetChanged();
-        empty.setText(!allowed() ? "Tap here to allow MyVibe to see your videos" : loaded ? "No videos" : "");
+        empty.setText(!allowed() ? "Tap here to allow Tushu Music to see your videos" : loaded ? "No videos" : "");
         empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
     }
 

@@ -427,7 +427,7 @@ public class PlayerService extends Service {
                 .setSmallIcon(R.drawable.ic_note)
                 .setLargeIcon(cover)
                 .setColor(getColor(R.color.accent))
-                .setContentTitle(s == null ? "MyVibe" : s.title)
+                .setContentTitle(s == null ? "Tushu Music" : s.title)
                 .setContentText(s == null ? "" : s.artist)
                 .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, video ? VideoPlayerActivity.class : MainActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP),

@@ -1,4 +1,4 @@
-# MyVibe
+# Tushu Music
 
 A small **offline music and video player for Android**, written in plain Java.
 No ads, no account, no internet permission, and no libraries. The APK is about 125 KB.
@@ -23,6 +23,9 @@ No ads, no account, no internet permission, and no libraries. The APK is about 1
 - Tap the title to give the app your own name
 - Long press a song or video to rename it
 
+## Download
+Get the APK from the [latest release](../../releases/latest). Your phone may ask you to allow installing from this source.
+
 ## Requirements
 Android 8.0 (API 26) or newer.
 
@@ -38,9 +41,9 @@ You need the Android SDK (platform 35, build tools 35.0.0), a JDK 17, `zip` and 
 ```bash
 export ANDROID_SDK=/path/to/android-sdk
 export JDK=/path/to/jdk17
-./build.sh              # makes MyVibe.apk
+./build.sh              # makes TushuMusic.apk
 ./build.sh "My Music"   # same app, another name under the icon
-adb install -r MyVibe.apk
+adb install -r TushuMusic.apk
 ```
 
 The first build creates your own signing key in `key/`. **Keep that folder safe and never commit it:**

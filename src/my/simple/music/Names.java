@@ -33,8 +33,9 @@ final class Names {
     private static String label(Context c) { return c.getApplicationInfo().loadLabel(c.getPackageManager()).toString(); }
 
     static String app(Context c) {
-        String name = PlayerService.prefs(c).getString("appName", "MyVibe");
-        return name.equals("MyVibe") ? label(c) : name; // "MyVibe" means the user never chose another name
+        String name = PlayerService.prefs(c).getString("appName", null);
+        // "MyVibe" was the app's name for a short time, not a name the user chose.
+        return name == null || name.equals("MyVibe") ? label(c) : name;
     }
 
     static void askApp(Activity a, TextView title) {
