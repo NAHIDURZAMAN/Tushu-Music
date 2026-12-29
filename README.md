@@ -28,12 +28,16 @@ Made with sample songs and videos.
 - Pop-up (picture-in-picture) window
 - Subtitles from an `.srt` or `.vtt` file, remembered for each video
 
+**Swipes** (finger direction)
+- Song list: right to left opens Videos; on Videos, left to right goes back to Songs
+- Current song screen: right to left for the next song, left to right for the previous one
+
 **Names**
 - Tap the title to give the app your own name
 - Long press a song or video to rename it
 
 ## Download
-Get [TushuMusic-4.3.apk](apk/TushuMusic-4.3.apk) from the `apk` folder, or from the [latest release](../../releases/latest). Your phone may ask you to allow installing from this source.
+Get [TushuMusic-4.8.apk](apk/TushuMusic-4.8.apk) from the `apk` folder, or from the [latest release](../../releases/latest). Your phone may ask you to allow installing from this source.
 
 ## Requirements
 Android 8.0 (API 26) or newer.

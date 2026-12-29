@@ -10,7 +10,10 @@ final class Swipe {
     /** Gets true for a swipe to the right. It returns false if it has nothing to do. */
     private final Predicate<Boolean> swiped;
     private float x, y;
+    private final android.graphics.Rect area = new android.graphics.Rect();
     private boolean done, off;
+    /** A sideways drag on this view is its own, such as the time bar. */
+    android.view.View keep;
 
     Swipe(Activity screen, Predicate<Boolean> swiped) { this.screen = screen; this.swiped = swiped; }
 
@@ -20,14 +23,17 @@ final class Swipe {
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
             x = e.getX();
             y = e.getY();
-            done = off = false;
+            done = false;
+            off = keep != null && keep.isShown() && keep.getGlobalVisibleRect(area)
+                    && area.contains((int) e.getX(), (int) e.getY());
             return false;
         }
         if (done) return true;
         if (off || e.getActionMasked() != MotionEvent.ACTION_MOVE) return false;
         float dx = e.getX() - x, dy = e.getY() - y;
-        if (Math.abs(dy) > 24 * dp && Math.abs(dy) > Math.abs(dx)) off = true; // it is a scroll
-        else if (Math.abs(dx) > 70 * dp && Math.abs(dx) > 2 * Math.abs(dy) && swiped.test(dx > 0)) {
+        if (Math.abs(dy) > 32 * dp && Math.abs(dy) > 1.5f * Math.abs(dx)) off = true; // it is a scroll
+        // A thumb moves in a curve, so the swipe may slant a good deal.
+        else if (Math.abs(dx) > 48 * dp && Math.abs(dx) > 1.2f * Math.abs(dy) && swiped.test(dx > 0)) {
             done = true;
             MotionEvent stop = MotionEvent.obtain(e);
             stop.setAction(MotionEvent.ACTION_CANCEL); // so nothing under the finger gets a tap

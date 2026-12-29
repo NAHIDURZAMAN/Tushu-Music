@@ -62,9 +62,17 @@ public class MainActivity extends Activity {
 
     private final Runnable load = this::loadSongs;
 
-    /** Swipe right: the videos. */
+    /**
+     * Song list: finger right to left opens the videos.
+     * Current song: right to left is the next song, left to right the previous one, like the two buttons.
+     */
     private final Swipe swipe = new Swipe(this, right -> {
-        if (!right || playerOpen()) return false;
+        if (playerOpen()) {
+            if (right) prev();
+            else next();
+            return true;
+        }
+        if (right) return false;
         openVideos();
         return true;
     });
@@ -75,7 +83,7 @@ public class MainActivity extends Activity {
 
     private void openVideos() {
         startActivity(new Intent(this, VideoActivity.class));
-        overridePendingTransition(R.anim.in_left, R.anim.out_right);
+        overridePendingTransition(R.anim.in_right, R.anim.out_left); // from the right
     }
 
     /** A song was added or deleted while the app is open. */
@@ -130,6 +138,7 @@ public class MainActivity extends Activity {
             Names.askRename(this, shown.get(i), this::loadSongs);
             return true;
         });
+        swipe.keep = findViewById(R.id.bigControls).findViewById(R.id.seek);
         list.setAdapter(rows);
         list.setOnItemClickListener((parent, v, i, id) -> {
             Song c = currentSong();

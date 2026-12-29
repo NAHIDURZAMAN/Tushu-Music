@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="my.simple.music"
-    android:versionCode="31" android:versionName="4.3">
+    android:versionCode="36" android:versionName="4.8">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <!-- No INTERNET permission on purpose: the app cannot go online, so no ads are possible. -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>

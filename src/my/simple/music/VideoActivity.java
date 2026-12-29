@@ -55,9 +55,9 @@ public class VideoActivity extends Activity {
     private ImageButton back, allButton, gridButton, listButton;
     private View tabs;
 
-    /** Swipe left: back to the songs. */
+    /** Finger left to right: back to the songs. */
     private final Swipe swipe = new Swipe(this, right -> {
-        if (right) return false;
+        if (!right) return false;
         openSongs();
         return true;
     });
@@ -68,7 +68,7 @@ public class VideoActivity extends Activity {
 
     private void openSongs() {
         finish();
-        overridePendingTransition(R.anim.in_right, R.anim.out_left);
+        overridePendingTransition(R.anim.in_left, R.anim.out_right);
     }
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
